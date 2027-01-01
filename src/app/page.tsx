@@ -1,19 +1,27 @@
+import { Preloader } from '@/components/Preloader';
+import { CustomCursor } from '@/components/CustomCursor';
 import { SiteHeader } from '@/components/SiteHeader';
 import { HeroSection } from '@/components/HeroSection';
+import { OpposingMarquee } from '@/components/OpposingMarquee';
 import { ScrollManifesto } from '@/components/ScrollManifesto';
-import { HomeSections } from '@/components/HomeSections';
-import { Footer } from '@/components/Footer';
+import { StackingProjects } from '@/components/StackingProjects';
+import { LightCredentialsSection } from '@/components/LightCredentialsSection';
+import { ClosingBand } from '@/components/ClosingBand';
 
 export default function Home() {
   return (
     <div className="min-h-screen bg-black text-white overflow-x-clip relative">
+      <Preloader />
+      <CustomCursor />
       <SiteHeader />
       <main>
         <HeroSection />
+        <OpposingMarquee />
         <ScrollManifesto />
-        <HomeSections />
+        <StackingProjects />
+        <LightCredentialsSection />
+        <ClosingBand />
       </main>
-      <Footer />
     </div>
   );
 }

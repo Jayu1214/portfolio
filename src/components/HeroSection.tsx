@@ -1,24 +1,164 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Copy, Check } from 'lucide-react';
+import { ArrowUpRight, Copy, Check, ArrowDown } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { profile } from '@/data/portfolio';
+import { Magnetic } from './Magnetic';
 
 const HERO_VIDEO_URL =
   'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_135039_b04d00db-6ee2-4e2a-a7f5-b2dfd3d24fd2.mp4';
+
+const ROLES = [
+  'WFM Solution Consultant @ UKG',
+  'Enterprise SaaS Architect',
+  'AI Safety & LLM Engineer',
+  'Cybersecurity & Systems Builder',
+];
+
+const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_';
+
+function ScrambleRole() {
+  const [roleIndex, setRoleIndex] = useState(0);
+  const [display, setDisplay] = useState(ROLES[0]);
+
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+      setDisplay(ROLES[roleIndex]);
+      return;
+    }
+
+    const target = ROLES[roleIndex];
+    let frame = 0;
+    const totalFrames = 22;
+    let raf = 0;
+
+    const scramble = () => {
+      frame += 1;
+      const resolved = Math.floor((frame / totalFrames) * target.length);
+      let next = '';
+      for (let i = 0; i < target.length; i++) {
+        if (target[i] === ' ' || target[i] === '·' || target[i] === '&' || target[i] === '@') {
+          next += target[i];
+        } else if (i < resolved) {
+          next += target[i];
+        } else {
+          next += CHARS[(frame * 3 + i * 7) % CHARS.length];
+        }
+      }
+      setDisplay(next);
+      if (frame < totalFrames) {
+        raf = requestAnimationFrame(scramble);
+      } else {
+        setDisplay(target);
+      }
+    };
+
+    raf = requestAnimationFrame(scramble);
+    const interval = setTimeout(() => {
+      setRoleIndex((prev) => (prev + 1) % ROLES.length);
+    }, 3400);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(interval);
+    };
+  }, [roleIndex]);
+
+  return (
+    <span className="font-mono text-[11.5px] sm:text-xs uppercase tracking-[0.16em] text-white/75 tabular-nums">
+      {display}
+    </span>
+  );
+}
+
+function LiveClock() {
+  const [time, setTime] = useState('');
+
+  useEffect(() => {
+    const fmt = () => {
+      try {
+        const now = new Date();
+        const ist = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).format(now);
+        setTime(`${ist} IST`);
+      } catch {
+        setTime('PUNE, IN');
+      }
+    };
+    fmt();
+    const id = setInterval(fmt, 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/45 tabular-nums">
+      {time ? `${time} · Pune, IN` : 'Pune, India'}
+    </span>
+  );
+}
 
 export function HeroSection() {
   const [videoReady, setVideoReady] = useState(false);
   const [copied, setCopied] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const mediaWrapRef = useRef<HTMLDivElement>(null);
+  const ghostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const v = videoRef.current;
-    if (v && v.readyState >= 2) {
+    if (videoRef.current && videoRef.current.readyState >= 2) {
       setVideoReady(true);
     }
+  }, []);
+
+  useEffect(() => {
+    if (
+      typeof window === 'undefined' ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
+    let tx = 0;
+    let ty = 0;
+    let cx = 0;
+    let cy = 0;
+    let raf = 0;
+
+    const loop = () => {
+      cx += (tx - cx) * 0.1;
+      cy += (ty - cy) * 0.1;
+      if (mediaWrapRef.current) {
+        mediaWrapRef.current.style.transform = `translate3d(${(cx * 14).toFixed(1)}px, ${(cy * 8).toFixed(1)}px, 0)`;
+      }
+      if (ghostRef.current) {
+        ghostRef.current.style.transform = `translate3d(${(cx * -24).toFixed(1)}px, ${(cy * -10).toFixed(1)}px, 0)`;
+      }
+      if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) {
+        raf = requestAnimationFrame(loop);
+      } else {
+        raf = 0;
+      }
+    };
+
+    const onMove = (e: PointerEvent) => {
+      tx = e.clientX / window.innerWidth - 0.5;
+      ty = e.clientY / window.innerHeight - 0.5;
+      if (!raf) raf = requestAnimationFrame(loop);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
   const copyEmail = () => {
@@ -35,134 +175,151 @@ export function HeroSection() {
   return (
     <section
       id="top"
-      className="relative w-full min-h-[100vh] min-h-[100dvh] flex flex-col justify-between bg-black overflow-hidden"
+      className="relative min-h-[100vh] min-h-[100dvh] bg-black pt-24 sm:pt-28 pb-10 px-5 sm:px-8 lg:px-12 flex flex-col justify-between overflow-x-clip"
     >
-      {/* Full-bleed Monochrome 3D Particle Wave Video */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <video
-          ref={videoRef}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          onLoadedData={() => setVideoReady(true)}
-          onCanPlay={() => setVideoReady(true)}
-          className={`w-full h-full object-cover object-[50%_40%] opacity-0 ${
-            videoReady ? 'hero-video-ready' : ''
-          }`}
-          style={{ filter: 'contrast(1.06) brightness(0.9)' }}
-        >
-          <source src={HERO_VIDEO_URL} type="video/mp4" />
-        </video>
-
-        {/* Seamless Edge-Blend Scrim (no flat black wash) */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse 80% 60% at 50% 42%, transparent 25%, rgba(0,0,0,0.68) 85%, #000000 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-x-0 bottom-0 h-[56%]"
-          style={{
-            background:
-              'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.58) 42%, rgba(0,0,0,0.92) 82%, #000000 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-x-0 top-0 h-28"
-          style={{
-            background:
-              'linear-gradient(to top, transparent 0%, rgba(0,0,0,0.72) 100%)',
-          }}
-        />
+      {/* Subtle Giant Ghost Wordmark Behind Everything */}
+      <div
+        ref={ghostRef}
+        aria-hidden="true"
+        className="pointer-events-none select-none absolute inset-x-0 top-[18%] sm:top-[14%] flex justify-center overflow-hidden will-change-transform z-0"
+      >
+        <span className="text-[clamp(6rem,23vw,22rem)] font-semibold tracking-[-0.07em] leading-[0.82] text-white/[0.035] whitespace-nowrap">
+          TRIVEDI
+        </span>
       </div>
 
-      {/* Top Spacer for fixed header */}
-      <div className="h-[72px] shrink-0" />
-
-      {/* Bottom-Centered Editorial Hero Copy */}
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-end text-center px-5 sm:px-8 pb-12 sm:pb-16 lg:pb-20">
-        <div className="max-w-[920px] w-full flex flex-col items-center">
-          {/* Status Badge */}
-          <div
-            className="status-badge animate-soft-rise mb-6"
-            style={{ animationDelay: '0.18s' }}
-          >
-            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.75)]" />
-            <span>Solution Consultant · Workforce Management at UKG</span>
+      {/* Main Asymmetric Split Grid */}
+      <div className="relative z-10 max-w-[1440px] w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center my-auto">
+        {/* Left Column: Editorial Display Copy */}
+        <div className="lg:col-span-7 flex flex-col items-start">
+          <div className="status-badge animate-soft-rise mb-7" style={{ animationDelay: '0.1s' }}>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.85)]" />
+            <ScrambleRole />
           </div>
 
-          {/* Masked Editorial Headline */}
-          <h1 className="text-[clamp(2.4rem,6vw,4.9rem)] font-medium tracking-[-0.045em] leading-[1.06] text-white hero-display-shadow">
+          <h1 className="text-[clamp(2.85rem,7.2vw,6.4rem)] font-medium tracking-[-0.048em] leading-[0.95] text-white">
             <span className="block overflow-hidden pb-1">
-              <span
-                className="block animate-mask-rise"
-                style={{ animationDelay: '0.32s' }}
-              >
-                Aligning <em className="serif-accent">Workforce</em>
+              <span className="block animate-mask-rise" style={{ animationDelay: '0.22s' }}>
+                Workforce
+              </span>
+            </span>
+            <span className="block overflow-hidden pb-1">
+              <span className="block animate-mask-rise" style={{ animationDelay: '0.34s' }}>
+                <em className="serif-accent">Strategy</em> meets
               </span>
             </span>
             <span className="block overflow-hidden pb-2">
-              <span
-                className="block animate-mask-rise"
-                style={{ animationDelay: '0.48s' }}
-              >
-                Strategy with Code.
+              <span className="block animate-mask-rise" style={{ animationDelay: '0.46s' }}>
+                Engineering.
               </span>
             </span>
           </h1>
 
-          {/* Concise Subheadline */}
           <p
-            className="animate-soft-rise max-w-[520px] text-[15.5px] sm:text-[17px] text-[#9a9a9a] font-normal leading-[1.58] tracking-[-0.015em] mt-5 hero-body-shadow"
-            style={{ animationDelay: '0.68s' }}
+            className="animate-soft-rise text-[15.5px] sm:text-[17.5px] text-[#9a9a9a] max-w-[520px] leading-[1.58] mt-7"
+            style={{ animationDelay: '0.62s' }}
           >
-            I&apos;m {profile.name} — bridging enterprise SaaS consulting at UKG with
-            hands-on engineering in AI safety, machine learning, and cybersecurity.
+            Jay Trivedi — Solution Consultant at UKG translating complex enterprise
+            workforce requirements into scalable SaaS systems, with hands-on roots in
+            AI safety, machine learning, and cybersecurity.
           </p>
 
-          {/* Dual Machined CTAs */}
           <div
-            className="animate-soft-rise flex flex-col sm:flex-row items-center justify-center gap-3 mt-8 w-full sm:w-auto"
-            style={{ animationDelay: '0.84s' }}
+            className="animate-soft-rise flex flex-wrap items-center gap-3 mt-9"
+            style={{ animationDelay: '0.76s' }}
           >
-            <Link href="/projects" className="btn-solid w-full sm:w-auto !h-[46px] !px-6">
-              <span>Explore Selected Work</span>
-              <ArrowUpRight size={15} />
-            </Link>
-            <button
-              type="button"
-              onClick={copyEmail}
-              className="btn-ghost w-full sm:w-auto !h-[46px] !px-6"
+            <Magnetic>
+              <a href="#work" className="btn-solid !h-[48px] !px-7">
+                <span>View Selected Work</span>
+                <ArrowDown size={15} />
+              </a>
+            </Magnetic>
+
+            <Magnetic>
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="btn-ghost !h-[48px] !px-6"
+              >
+                {copied ? <Check size={15} /> : <Copy size={14} />}
+                <span>{copied ? 'Email Copied' : profile.email}</span>
+              </button>
+            </Magnetic>
+          </div>
+        </div>
+
+        {/* Right Column: Inset Sculptural Media Frame with Pointer Parallax */}
+        <div className="lg:col-span-5 flex justify-center lg:justify-end">
+          <div
+            ref={mediaWrapRef}
+            className="relative w-full max-w-[490px] aspect-[4/5] sm:aspect-[5/6] rounded-[32px] border border-white/[0.14] bg-[#060606] overflow-hidden will-change-transform shadow-[0_30px_90px_-20px_rgba(0,0,0,0.9)] animate-soft-rise"
+            style={{ animationDelay: '0.4s' }}
+          >
+            <video
+              ref={videoRef}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="auto"
+              onLoadedData={() => setVideoReady(true)}
+              onCanPlay={() => setVideoReady(true)}
+              className={`w-full h-full object-cover object-center opacity-0 ${
+                videoReady ? 'hero-video-ready' : ''
+              }`}
+              style={{ filter: 'contrast(1.1) brightness(0.95)' }}
             >
-              {copied ? <Check size={15} /> : <Copy size={14} />}
-              <span>{copied ? 'Email Copied' : profile.email}</span>
-            </button>
+              <source src={HERO_VIDEO_URL} type="video/mp4" />
+            </video>
+
+            {/* Subtle inner vignette */}
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(to bottom, rgba(0,0,0,0.45) 0%, transparent 28%, transparent 58%, rgba(0,0,0,0.88) 100%)',
+              }}
+            />
+
+            {/* Top corner metadata */}
+            <div className="absolute top-5 inset-x-5 flex items-center justify-between">
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/60">
+                00 / Index
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/15 font-mono text-[10px] uppercase tracking-[0.14em] text-white/80">
+                UKG · 2026
+              </span>
+            </div>
+
+            {/* Bottom overlay card inside media plate */}
+            <div className="absolute bottom-5 inset-x-5 rounded-2xl bg-black/55 backdrop-blur-xl border border-white/[0.14] p-4 flex items-center justify-between gap-4">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-white/45">
+                  Latest Focus
+                </p>
+                <p className="text-sm font-medium text-white mt-0.5">
+                  The Shield — LLM Safety Layer
+                </p>
+              </div>
+              <Link
+                href="/projects"
+                aria-label="Inspect projects"
+                className="w-9 h-9 rounded-full bg-white text-black flex items-center justify-center shrink-0 hover:scale-105 transition-transform"
+              >
+                <ArrowUpRight size={15} />
+              </Link>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom Pinned Proof Strip */}
-      <div
-        className="relative z-10 border-t border-white/[0.09] bg-black/50 backdrop-blur-sm animate-soft-rise"
-        style={{ animationDelay: '1.0s' }}
-      >
-        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-14 py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[#d4d4d4] font-normal tracking-[-0.01em]">
-          <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[11px] text-white/40">01</span>
-            <span>Intern → Full-Time Solution Consultant at UKG</span>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[11px] text-white/40">02</span>
-            <span>95% install success rate · Easy-Installer CLI</span>
-          </div>
-          <div className="flex items-center gap-2.5">
-            <span className="font-mono text-[11px] text-white/40">03</span>
-            <span>B.Tech CS · SIT Pune · Based in India</span>
-          </div>
+      {/* Bottom Corner Strip */}
+      <div className="relative z-10 max-w-[1440px] w-full mx-auto pt-8 mt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <LiveClock />
+        <div className="flex items-center gap-6 text-xs font-mono text-white/45 uppercase tracking-[0.14em]">
+          <span>Intern → Full-Time @ UKG</span>
+          <span className="hidden sm:inline text-white/20">/</span>
+          <span>Scroll to explore</span>
         </div>
       </div>
     </section>
