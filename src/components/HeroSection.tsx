@@ -197,7 +197,7 @@ export function HeroSection() {
           transition={{ duration: 0.6, delay: 0.05 }}
           className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#D7E2EA]/75 mb-2"
         >
-          // Solution Consultant · Workforce Management @ UKG
+          {'// '}Solution Consultant · Workforce Management @ UKG
         </motion.p>
 
         <motion.h1
