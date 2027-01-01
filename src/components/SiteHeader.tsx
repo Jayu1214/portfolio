@@ -59,12 +59,12 @@ export function SiteHeader() {
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
           scrolled
-            ? 'bg-black/65 backdrop-blur-xl border-b border-white/[0.08]'
+            ? 'bg-[#060711]/90 backdrop-blur-2xl border-b border-indigo-400/20 shadow-[0_8px_30px_rgba(6,7,17,0.75)]'
             : 'bg-transparent border-b border-transparent'
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-[72px] grid grid-cols-[1fr_auto_1fr] items-center gap-4">
-          {/* Left: Minimal SVG Mark + Wordmark */}
+          {/* Left: Gradient Mark + Wordmark */}
           <Link
             href="/"
             onClick={() => setMenuOpen(false)}
@@ -72,38 +72,45 @@ export function SiteHeader() {
             aria-label="Jay Trivedi — Home"
           >
             <svg
-              width="22"
-              height="22"
+              width="26"
+              height="26"
               viewBox="0 0 24 24"
               fill="none"
-              className="text-white transition-transform duration-300 group-hover:scale-105"
+              className="transition-transform duration-300 group-hover:scale-105 group-hover:rotate-3"
               aria-hidden="true"
             >
+              <defs>
+                <linearGradient id="jt-grad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#6366f1" />
+                  <stop offset="0.55" stopColor="#06b6d4" />
+                  <stop offset="1" stopColor="#10b981" />
+                </linearGradient>
+              </defs>
               <rect
                 x="1.5"
                 y="1.5"
                 width="21"
                 height="21"
-                rx="5.5"
-                stroke="currentColor"
-                strokeOpacity="0.35"
-                strokeWidth="1.2"
+                rx="6"
+                stroke="url(#jt-grad)"
+                strokeWidth="1.5"
+                fill="rgba(99,102,241,0.12)"
               />
               <path
                 d="M13.5 6v8.2a3.3 3.3 0 0 1-3.3 3.3H8.5"
-                stroke="currentColor"
-                strokeWidth="1.8"
+                stroke="#f8fafc"
+                strokeWidth="1.9"
                 strokeLinecap="round"
               />
-              <circle cx="16" cy="7.2" r="1.4" fill="currentColor" />
+              <circle cx="16.2" cy="7.2" r="1.6" fill="#34d399" />
             </svg>
-            <span className="text-[15.5px] font-medium tracking-[-0.03em] text-white">
+            <span className="text-[15.5px] font-semibold tracking-[-0.03em] text-white">
               Jay Trivedi
-              <span className="text-white/45 font-normal">.</span>
+              <span className="gradient-text font-bold">.</span>
             </span>
           </Link>
 
-          {/* Center: Liquid-Metal Navigation Pills (Desktop) */}
+          {/* Center: Chromatic Glass Pills (Desktop) */}
           <nav
             aria-label="Primary"
             className="hidden md:flex items-center gap-2 justify-self-center"
@@ -129,7 +136,7 @@ export function SiteHeader() {
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 h-[38px] px-3 rounded-[7px] border border-white/15 bg-black/50 backdrop-blur-md text-xs font-mono text-white/70 hover:text-white hover:border-white/35 transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 h-[38px] px-3 rounded-full border border-indigo-400/25 bg-[#0d1020]/85 backdrop-blur-md text-xs font-mono text-sky-200 hover:text-white hover:border-cyan-400/60 transition-colors"
               aria-label="Open command shell"
               title="Open interactive shell (⌘K)"
             >
@@ -154,7 +161,7 @@ export function SiteHeader() {
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
-              className="md:hidden w-[38px] h-[38px] rounded-[7px] border border-white/20 bg-black/60 backdrop-blur-md flex flex-col items-center justify-center gap-[5px] relative z-[60]"
+              className="md:hidden w-[38px] h-[38px] rounded-full border border-indigo-400/30 bg-[#0d1020]/85 backdrop-blur-md flex flex-col items-center justify-center gap-[5px] relative z-[60]"
             >
               <span
                 className={`block w-4 h-[1.5px] bg-white transition-transform duration-200 ${
@@ -162,7 +169,7 @@ export function SiteHeader() {
                 }`}
               />
               <span
-                className={`block w-4 h-[1.5px] bg-white transition-opacity duration-200 ${
+                className={`block w-4 h-[1.5px] bg-cyan-300 transition-opacity duration-200 ${
                   menuOpen ? 'opacity-0' : ''
                 }`}
               />
@@ -184,15 +191,15 @@ export function SiteHeader() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 md:hidden bg-black/80 backdrop-blur-2xl flex flex-col justify-center px-6 gap-3"
+            className="fixed inset-0 z-40 md:hidden bg-[#060711]/92 backdrop-blur-2xl flex flex-col justify-center px-6 gap-3"
           >
             <Link
               href="/"
               onClick={() => setMenuOpen(false)}
-              className="w-full h-14 rounded-xl border border-white/15 bg-white/[0.04] flex items-center justify-between px-5 text-lg font-medium text-white"
+              className="w-full h-14 rounded-xl border border-indigo-400/20 bg-indigo-500/10 flex items-center justify-between px-5 text-lg font-medium text-white"
             >
               <span>Home</span>
-              <ArrowUpRight size={17} className="text-white/45" />
+              <ArrowUpRight size={17} className="text-cyan-300" />
             </Link>
             {NAV_LINKS.map((link) => (
               <Link
@@ -202,7 +209,7 @@ export function SiteHeader() {
                 className="w-full h-14 rounded-xl border border-white/15 bg-white/[0.04] flex items-center justify-between px-5 text-lg font-medium text-white"
               >
                 <span>{link.label}</span>
-                <ArrowUpRight size={17} className="text-white/45" />
+                <ArrowUpRight size={17} className="text-cyan-300" />
               </Link>
             ))}
             <button
@@ -211,12 +218,12 @@ export function SiteHeader() {
                 setMenuOpen(false);
                 setCmdOpen(true);
               }}
-              className="w-full h-14 rounded-xl border border-white/20 bg-white/[0.08] flex items-center justify-between px-5 text-base font-mono text-white/85 mt-2"
+              className="w-full h-14 rounded-xl border border-cyan-400/30 bg-cyan-500/10 flex items-center justify-between px-5 text-base font-mono text-cyan-100 mt-2"
             >
               <span className="inline-flex items-center gap-2">
                 <Command size={16} /> Open Shell
               </span>
-              <span className="text-xs text-white/45">⌘K</span>
+              <span className="text-xs text-cyan-300/80">⌘K</span>
             </button>
           </motion.div>
         )}

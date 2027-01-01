@@ -10,7 +10,7 @@ import { ClosingBand } from '@/components/ClosingBand';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-black text-white overflow-x-clip relative">
+    <div className="min-h-screen bg-[#060711] text-slate-50 overflow-x-clip relative">
       <Preloader />
       <CustomCursor />
       <SiteHeader />

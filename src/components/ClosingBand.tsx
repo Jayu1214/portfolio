@@ -27,10 +27,10 @@ export function ClosingBand() {
   return (
     <section
       id="contact"
-      className="relative bg-black text-white pt-32 sm:pt-40 pb-10 overflow-hidden"
+      className="relative bg-[#060711] text-white pt-32 sm:pt-40 pb-10 overflow-hidden"
     >
-      {/* Subtle Ambient Circuit Glow Video */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-45">
+      {/* Ambient Circuit Glow Video + Chromatic Wash */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden opacity-50">
         <video
           autoPlay
           loop
@@ -42,10 +42,17 @@ export function ClosingBand() {
           <source src={CIRCUIT_VIDEO_URL} type="video/mp4" />
         </video>
         <div
+          className="absolute inset-0 mix-blend-color"
+          style={{
+            background:
+              'linear-gradient(125deg, rgba(99,102,241,0.75) 0%, rgba(6,182,212,0.55) 52%, rgba(16,185,129,0.5) 100%)',
+          }}
+        />
+        <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(to bottom, #000000 0%, rgba(0,0,0,0.45) 38%, rgba(0,0,0,0.75) 78%, #000000 100%)',
+              'linear-gradient(to bottom, #060711 0%, rgba(6,7,17,0.42) 38%, rgba(6,7,17,0.78) 78%, #060711 100%)',
           }}
         />
       </div>
@@ -55,7 +62,7 @@ export function ClosingBand() {
         <h2 className="text-[clamp(2.5rem,7vw,5.6rem)] font-medium tracking-[-0.048em] leading-[1.02] text-white mt-5">
           Let&apos;s build something <em className="serif-accent">remarkable.</em>
         </h2>
-        <p className="text-[15.5px] sm:text-[17.5px] text-white/60 max-w-xl mx-auto mt-6 leading-relaxed">
+        <p className="text-[15.5px] sm:text-[17.5px] text-slate-300/85 max-w-xl mx-auto mt-6 leading-relaxed">
           Open to Workforce Management consulting discussions, Enterprise SaaS roles,
           AI safety research, and high-impact engineering collaborations.
         </p>
@@ -73,7 +80,7 @@ export function ClosingBand() {
               onClick={copyEmail}
               className="btn-ghost !h-[50px] !px-7 !text-[14px]"
             >
-              {copied ? <Check size={15} /> : <Copy size={14} />}
+              {copied ? <Check size={15} className="text-emerald-300" /> : <Copy size={14} />}
               <span>{copied ? 'Email Copied' : profile.email}</span>
             </button>
           </Magnetic>
@@ -85,7 +92,7 @@ export function ClosingBand() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn"
-            className="w-11 h-11 rounded-full border border-white/20 bg-black/40 backdrop-blur-md flex items-center justify-center text-white/75 hover:text-black hover:bg-white transition-all"
+            className="w-11 h-11 rounded-full border border-indigo-400/35 bg-[#0d1020]/70 backdrop-blur-md flex items-center justify-center text-sky-200 hover:text-white hover:bg-gradient-to-br hover:from-indigo-500 hover:to-cyan-500 hover:border-transparent transition-all"
           >
             <Linkedin size={17} />
           </a>
@@ -94,14 +101,14 @@ export function ClosingBand() {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub"
-            className="w-11 h-11 rounded-full border border-white/20 bg-black/40 backdrop-blur-md flex items-center justify-center text-white/75 hover:text-black hover:bg-white transition-all"
+            className="w-11 h-11 rounded-full border border-indigo-400/35 bg-[#0d1020]/70 backdrop-blur-md flex items-center justify-center text-sky-200 hover:text-white hover:bg-gradient-to-br hover:from-violet-500 hover:to-indigo-500 hover:border-transparent transition-all"
           >
             <Github size={17} />
           </a>
           <a
             href={`mailto:${profile.email}`}
             aria-label="Email Jay Trivedi"
-            className="w-11 h-11 rounded-full border border-white/20 bg-black/40 backdrop-blur-md flex items-center justify-center text-white/75 hover:text-black hover:bg-white transition-all"
+            className="w-11 h-11 rounded-full border border-indigo-400/35 bg-[#0d1020]/70 backdrop-blur-md flex items-center justify-center text-sky-200 hover:text-white hover:bg-gradient-to-br hover:from-emerald-500 hover:to-cyan-500 hover:border-transparent transition-all"
           >
             <Mail size={17} />
           </a>
@@ -110,16 +117,16 @@ export function ClosingBand() {
 
       {/* Giant Edge-to-Edge Wordmark Footer */}
       <div className="relative z-10 mt-24 sm:mt-32 px-4 sm:px-8 select-none overflow-hidden">
-        <p className="text-center font-semibold tracking-[-0.07em] leading-[0.82] text-[clamp(3.2rem,14.5vw,14rem)] text-white/[0.09] whitespace-nowrap">
+        <p className="text-center font-semibold tracking-[-0.07em] leading-[0.82] text-[clamp(3.2rem,14.5vw,14rem)] bg-gradient-to-r from-indigo-400/20 via-cyan-400/18 to-emerald-400/20 bg-clip-text text-transparent whitespace-nowrap">
           JAY TRIVEDI
         </p>
       </div>
 
-      <div className="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-8 mt-6 border-t border-white/[0.1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-white/45">
+      <div className="relative z-10 max-w-[1440px] mx-auto px-6 sm:px-10 lg:px-14 pt-8 mt-6 border-t border-white/[0.1] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-400">
         <span>© {new Date().getFullYear()} Jay Trivedi · Pune, Maharashtra, India</span>
         <a
           href="#top"
-          className="inline-flex items-center gap-1.5 text-white/75 hover:text-white transition-colors"
+          className="inline-flex items-center gap-1.5 text-cyan-300 hover:text-white transition-colors"
         >
           Back to top <ArrowUp size={13} />
         </a>
