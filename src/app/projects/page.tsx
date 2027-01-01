@@ -2,17 +2,19 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Navbar } from '@/components/Navbar';
+import { motion } from 'framer-motion';
+import { ArrowLeft, Github, Shield, Terminal, Network, ArrowUpRight } from 'lucide-react';
+import { SiteHeader } from '@/components/SiteHeader';
+import { Footer } from '@/components/Footer';
+import { DetailModal } from '@/components/DetailModal';
 import { projects, type Project } from '@/data/portfolio';
-import { ArrowLeft, Github, Shield, Terminal, Network, CheckCircle2, X } from 'lucide-react';
 
 const CATEGORIES = ['All', 'AI & Security', 'CLI & Automation', 'Networking'] as const;
 
 function CategoryIcon({ category }: { category: Project['category'] }) {
-  if (category === 'AI & Security') return <Shield size={20} className="text-primary" />;
-  if (category === 'CLI & Automation') return <Terminal size={20} className="text-primary" />;
-  return <Network size={20} className="text-primary" />;
+  if (category === 'AI & Security') return <Shield size={18} strokeWidth={1.6} />;
+  if (category === 'CLI & Automation') return <Terminal size={18} strokeWidth={1.6} />;
+  return <Network size={18} strokeWidth={1.6} />;
 }
 
 export default function ProjectsPage() {
@@ -23,100 +25,102 @@ export default function ProjectsPage() {
     filter === 'All' ? projects : projects.filter((p) => p.category === filter);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Navbar />
+    <div className="min-h-screen bg-black text-white flex flex-col">
+      <SiteHeader />
 
-      <main className="pt-24 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto">
+      <main className="flex-1 pt-32 pb-24 px-6 sm:px-10 lg:px-14">
+        <div className="max-w-7xl mx-auto">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary mb-8 transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-white/50 hover:text-white mb-10 transition-colors"
           >
-            <ArrowLeft size={16} /> Back to Home
+            <ArrowLeft size={14} /> Home
           </Link>
 
-          <div className="mb-10">
-            <span className="text-xs font-mono uppercase tracking-widest text-primary">
-              Engineered Systems
-            </span>
-            <h1 className="text-4xl sm:text-5xl font-bold mt-2 mb-4 text-gradient">
-              Featured Projects
+          <div className="max-w-3xl mb-12">
+            <span className="eyebrow">Engineered Systems</span>
+            <h1 className="text-[clamp(2.5rem,5.5vw,4.5rem)] font-medium tracking-[-0.045em] leading-[1.04] text-white mt-3">
+              Selected <em className="serif-accent">Projects</em>
             </h1>
-            <p className="text-muted-foreground max-w-2xl">
-              Practical engineering work across LLM AI safety, cross-platform CLI automation, and
-              network security packet analysis.
+            <p className="text-white/55 text-base sm:text-lg mt-5 leading-relaxed max-w-2xl">
+              Practical engineering work across LLM AI safety, cross-platform CLI automation,
+              and network security packet analysis.
             </p>
           </div>
 
-          {/* Filter Tabs */}
-          <div className="flex flex-wrap gap-3 mb-10">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setFilter(cat)}
-                className={`px-4 py-2 rounded-md text-xs font-mono transition-all border ${
-                  filter === cat
-                    ? 'bg-primary text-primary-foreground border-primary font-semibold'
-                    : 'bg-card text-muted-foreground border-border hover:border-primary/50'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-2 mb-12">
+            {CATEGORIES.map((cat) => {
+              const active = filter === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setFilter(cat)}
+                  className={`px-4 py-1.5 rounded-full text-xs font-mono transition-all border ${
+                    active
+                      ? 'bg-white text-black border-white font-medium'
+                      : 'bg-transparent text-white/55 border-white/15 hover:border-white/35 hover:text-white'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Projects Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {filteredProjects.map((project, idx) => (
               <motion.article
                 key={project.id}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.08 }}
+                transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
                 onClick={() => setSelected(project)}
-                className="card card-hover p-6 flex flex-col justify-between cursor-pointer"
+                className="group surface-panel surface-panel-hover p-7 flex flex-col justify-between min-h-[360px] cursor-pointer"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="p-2.5 rounded-lg bg-primary/10">
+                  <div className="flex items-center justify-between mb-8">
+                    <div className="w-10 h-10 rounded-full border border-white/15 bg-white/[0.03] flex items-center justify-center text-white/75 group-hover:border-white/40 transition-colors">
                       <CategoryIcon category={project.category} />
                     </div>
-                    <span className="text-xs font-mono text-muted-foreground">{project.period}</span>
+                    <span className="font-mono text-[11px] text-white/40 tabular-nums">
+                      0{idx + 1} · {project.period}
+                    </span>
                   </div>
 
-                  <span className="text-xs font-mono uppercase text-primary">
-                    {project.category}
-                  </span>
-                  <h2 className="text-xl font-bold mt-1 mb-3">{project.title}</h2>
-                  <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
+                  <span className="eyebrow">{project.category}</span>
+                  <h2 className="text-xl font-medium tracking-[-0.025em] text-white mt-2 leading-snug">
+                    {project.title}
+                  </h2>
+                  <p className="text-sm text-white/55 mt-3 leading-relaxed">
                     {project.description}
                   </p>
                 </div>
 
                 <div>
-                  <div className="flex flex-wrap gap-2 mb-5">
+                  <div className="flex flex-wrap gap-1.5 mt-7 mb-5">
                     {project.technologies.map((tech) => (
                       <span
                         key={tech}
-                        className="px-2.5 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono"
+                        className="font-mono text-[10.5px] text-white/55 px-2.5 py-1 rounded bg-white/[0.04] border border-white/[0.06]"
                       >
                         {tech}
                       </span>
                     ))}
                   </div>
 
-                  <div className="flex items-center justify-between pt-4 border-t border-border">
-                    <span className="text-xs font-mono text-primary font-semibold">
-                      Inspect Details →
+                  <div className="flex items-center justify-between pt-4 border-t border-white/[0.09] text-xs font-mono">
+                    <span className="inline-flex items-center gap-1 text-white/80 group-hover:text-white">
+                      Inspect case <ArrowUpRight size={13} />
                     </span>
                     <a
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary"
+                      className="inline-flex items-center gap-1.5 text-white/50 hover:text-white transition-colors"
                     >
-                      <Github size={15} /> GitHub
+                      <Github size={14} /> GitHub
                     </a>
                   </div>
                 </div>
@@ -126,83 +130,8 @@ export default function ProjectsPage() {
         </div>
       </main>
 
-      {/* Project Modal */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelected(null)}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="card max-w-2xl w-full p-6 sm:p-8 relative max-h-[85vh] overflow-y-auto"
-            >
-              <button
-                onClick={() => setSelected(null)}
-                aria-label="Close modal"
-                className="absolute top-4 right-4 p-2 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground"
-              >
-                <X size={20} />
-              </button>
-
-              <span className="text-xs font-mono uppercase text-primary">
-                {selected.category} · {selected.period}
-              </span>
-              <h2 className="text-2xl font-bold mt-1 mb-4">{selected.title}</h2>
-              <p className="text-muted-foreground mb-5 leading-relaxed">
-                {selected.longDescription}
-              </p>
-
-              <h3 className="text-xs font-mono uppercase text-primary mb-3">
-                Key Engineering Highlights
-              </h3>
-              <ul className="space-y-2.5 mb-6 text-sm text-muted-foreground">
-                {selected.highlights.map((h, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <CheckCircle2 size={15} className="text-primary mt-0.5 shrink-0" />
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="flex flex-wrap gap-2 mb-6">
-                {selected.technologies.map((tech) => (
-                  <span
-                    key={tech}
-                    className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap gap-3">
-                <a
-                  href={selected.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary inline-flex items-center gap-2 text-sm"
-                >
-                  <Github size={16} /> View GitHub Profile
-                </a>
-                <Link
-                  href="/contact"
-                  onClick={() => setSelected(null)}
-                  className="btn-secondary inline-flex items-center gap-2 text-sm"
-                >
-                  Discuss This Project
-                </Link>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Footer />
+      <DetailModal project={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

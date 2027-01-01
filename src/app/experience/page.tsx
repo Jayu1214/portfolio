@@ -2,88 +2,85 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Navbar } from '@/components/Navbar';
+import { motion } from 'framer-motion';
+import { ArrowLeft, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { SiteHeader } from '@/components/SiteHeader';
+import { Footer } from '@/components/Footer';
+import { DetailModal } from '@/components/DetailModal';
 import { experiences, type Experience } from '@/data/portfolio';
-import { ArrowLeft, Calendar, MapPin, Briefcase, CheckCircle2, X } from 'lucide-react';
 
 export default function ExperiencePage() {
   const [selected, setSelected] = useState<Experience | null>(null);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <Navbar />
+    <div className="min-h-screen bg-black text-white flex flex-col">
+      <SiteHeader />
 
-      <main className="pt-24 pb-20 px-4 sm:px-6 lg:px-8">
+      <main className="flex-1 pt-32 pb-24 px-6 sm:px-10 lg:px-14">
         <div className="max-w-5xl mx-auto">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary mb-8 transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-white/50 hover:text-white mb-10 transition-colors"
           >
-            <ArrowLeft size={16} /> Back to Home
+            <ArrowLeft size={14} /> Home
           </Link>
 
-          <div className="mb-12">
-            <span className="text-xs font-mono uppercase tracking-widest text-primary">
-              Career Trajectory
-            </span>
-            <h1 className="text-4xl sm:text-5xl font-bold mt-2 mb-4 text-gradient">
-              Professional Experience
+          <div className="max-w-3xl mb-14">
+            <span className="eyebrow">Career Trajectory</span>
+            <h1 className="text-[clamp(2.5rem,5.5vw,4.5rem)] font-medium tracking-[-0.045em] leading-[1.04] text-white mt-3">
+              Professional <em className="serif-accent">Experience</em>
             </h1>
-            <p className="text-muted-foreground max-w-2xl">
+            <p className="text-white/55 text-base sm:text-lg mt-5 leading-relaxed max-w-2xl">
               From data science, machine learning, and network systems internships to full-time
               Workforce Management Solution Consulting at UKG.
             </p>
           </div>
 
-          <div className="relative border-l-2 border-primary/30 pl-6 sm:pl-10 space-y-8">
-            {experiences.map((exp, index) => (
+          <div className="border-t border-white/[0.12]">
+            {experiences.map((exp, idx) => (
               <motion.article
                 key={exp.id}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.08 }}
+                transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
                 onClick={() => setSelected(exp)}
-                className={`card p-6 sm:p-8 relative cursor-pointer transition-all hover:border-primary/50 ${
-                  exp.current ? 'border-primary/50 shadow-lg' : ''
-                }`}
+                className="group border-b border-white/[0.12] py-10 cursor-pointer transition-colors hover:bg-white/[0.02] px-2 sm:px-4 -mx-2 sm:-mx-4 rounded-xl"
               >
-                <span
-                  className={`absolute -left-[33px] sm:-left-[49px] top-8 w-4 h-4 rounded-full border-2 border-primary ${
-                    exp.current ? 'bg-primary shadow-md' : 'bg-background'
-                  }`}
-                />
-
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-5">
                   <div>
-                    <div className="flex items-center gap-2 text-xs font-mono uppercase text-primary mb-1">
-                      <Briefcase size={14} />
-                      <span>{exp.company}</span>
+                    <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+                      <span className="eyebrow !text-white/70">{exp.company}</span>
                       {exp.current && (
-                        <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                          Current Role
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono uppercase tracking-wider text-emerald-400 border border-emerald-500/30 bg-emerald-500/10">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                          Current
                         </span>
                       )}
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-bold">{exp.position}</h2>
+                    <h2 className="text-2xl sm:text-[26px] font-medium tracking-[-0.03em] text-white">
+                      {exp.position}
+                    </h2>
                   </div>
 
-                  <div className="flex flex-col sm:items-end gap-1 text-xs font-mono text-muted-foreground">
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-primary/10 text-primary">
-                      <Calendar size={13} /> {exp.period}
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin size={12} /> {exp.location} · {exp.type}
+                  <div className="flex items-center gap-4">
+                    <div className="sm:text-right font-mono text-xs text-white/45">
+                      <p className="text-white/75 tabular-nums">{exp.period}</p>
+                      <p className="mt-1">{exp.location} · {exp.type}</p>
+                    </div>
+                    <span className="hidden sm:flex w-10 h-10 rounded-full border border-white/15 items-center justify-center text-white/55 group-hover:text-black group-hover:bg-white group-hover:border-white transition-all duration-300 shrink-0">
+                      <ArrowUpRight size={16} />
                     </span>
                   </div>
                 </div>
 
-                <p className="text-muted-foreground text-sm sm:text-base mb-4">{exp.description}</p>
+                <p className="text-white/60 text-[15px] mb-5 max-w-3xl leading-relaxed">
+                  {exp.description}
+                </p>
 
-                <ul className="space-y-2 mb-5 text-sm text-muted-foreground">
-                  {exp.responsibilities.map((item, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <CheckCircle2 size={15} className="text-primary mt-0.5 shrink-0" />
+                <ul className="space-y-2.5 mb-6 max-w-3xl">
+                  {exp.responsibilities.map((item, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm text-white/75 leading-relaxed">
+                      <CheckCircle2 size={14} className="text-white/40 mt-1 shrink-0" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -93,7 +90,7 @@ export default function ExperiencePage() {
                   {exp.technologies.map((tech) => (
                     <span
                       key={tech}
-                      className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono"
+                      className="font-mono text-[11px] text-white/60 px-2.5 py-1 rounded bg-white/[0.04] border border-white/[0.08]"
                     >
                       {tech}
                     </span>
@@ -105,65 +102,8 @@ export default function ExperiencePage() {
         </div>
       </main>
 
-      {/* Experience Detail Modal */}
-      <AnimatePresence>
-        {selected && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setSelected(null)}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="card max-w-2xl w-full p-6 sm:p-8 relative max-h-[85vh] overflow-y-auto"
-            >
-              <button
-                onClick={() => setSelected(null)}
-                aria-label="Close modal"
-                className="absolute top-4 right-4 p-2 rounded-md hover:bg-accent text-muted-foreground hover:text-foreground"
-              >
-                <X size={20} />
-              </button>
-
-              <span className="text-xs font-mono uppercase text-primary">{selected.company}</span>
-              <h2 className="text-2xl font-bold mt-1 mb-2">{selected.position}</h2>
-              <p className="text-xs font-mono text-muted-foreground mb-5">
-                {selected.period} · {selected.location} · {selected.type}
-              </p>
-
-              <p className="text-muted-foreground mb-5">{selected.description}</p>
-
-              <h3 className="text-xs font-mono uppercase text-primary mb-3">
-                Key Responsibilities &amp; Impact
-              </h3>
-              <ul className="space-y-2.5 mb-6 text-sm text-muted-foreground">
-                {selected.responsibilities.map((item, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <CheckCircle2 size={15} className="text-primary mt-0.5 shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              <div className="flex flex-wrap gap-2">
-                {selected.technologies.map((tech) => (
-                  <span
-                    key={tech}
-                    className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Footer />
+      <DetailModal experience={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

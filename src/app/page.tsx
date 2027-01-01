@@ -1,17 +1,19 @@
-import { Navbar } from '@/components/Navbar';
-import { Hero } from '@/components/Hero';
-import { ScrollingBackground } from '@/components/ScrollingBackground';
-import { HomeInteractive } from '@/components/HomeInteractive';
+import { SiteHeader } from '@/components/SiteHeader';
+import { HeroSection } from '@/components/HeroSection';
+import { ScrollManifesto } from '@/components/ScrollManifesto';
+import { HomeSections } from '@/components/HomeSections';
+import { Footer } from '@/components/Footer';
 
 export default function Home() {
   return (
-    <div className="min-h-screen overflow-x-hidden relative">
-      <ScrollingBackground />
-      <Navbar />
-      <main className="relative z-10">
-        <Hero />
-        <HomeInteractive />
+    <div className="min-h-screen bg-black text-white overflow-x-clip relative">
+      <SiteHeader />
+      <main>
+        <HeroSection />
+        <ScrollManifesto />
+        <HomeSections />
       </main>
+      <Footer />
     </div>
   );
 }
