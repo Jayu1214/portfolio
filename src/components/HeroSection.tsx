@@ -2,120 +2,26 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Copy, Check, ArrowDown, Sparkles } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowUpRight, Copy, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { profile } from '@/data/portfolio';
-import { Magnetic } from './Magnetic';
 
-const HERO_VIDEO_URL =
-  'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260702_135039_b04d00db-6ee2-4e2a-a7f5-b2dfd3d24fd2.mp4';
+// Exact verified media URLs from claude-skill/media/MEDIA.md (3d-jack-portfolio-hero #88–#92)
+const HERO_3D_MALE_PORTRAIT =
+  'https://shrug-person-78902957.figma.site/_components/v2/d24c01ad3a56fc65e942a1f501eb73db42d7cf9a/Rectangle_40443.81459862.png';
+const ICON_MOON =
+  'https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/moon_icon.11395d36.png';
+const ICON_SMILEY =
+  'https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/p59_1.4659672e.png';
+const ICON_LEGO =
+  'https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/lego_icon-1.703bb594.png';
+const ICON_CURSOR =
+  'https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/Group_134-1.2e04f3ce.png';
 
-const ROLES = [
-  'WFM Solution Consultant @ UKG',
-  'Enterprise SaaS Architect',
-  'AI Safety & LLM Engineer',
-  'Cybersecurity & Systems Builder',
-];
-
-const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_';
-
-function ScrambleRole() {
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [display, setDisplay] = useState(ROLES[0]);
-
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) {
-      setDisplay(ROLES[roleIndex]);
-      return;
-    }
-
-    const target = ROLES[roleIndex];
-    let frame = 0;
-    const totalFrames = 22;
-    let raf = 0;
-
-    const scramble = () => {
-      frame += 1;
-      const resolved = Math.floor((frame / totalFrames) * target.length);
-      let next = '';
-      for (let i = 0; i < target.length; i++) {
-        if (target[i] === ' ' || target[i] === '·' || target[i] === '&' || target[i] === '@') {
-          next += target[i];
-        } else if (i < resolved) {
-          next += target[i];
-        } else {
-          next += CHARS[(frame * 3 + i * 7) % CHARS.length];
-        }
-      }
-      setDisplay(next);
-      if (frame < totalFrames) {
-        raf = requestAnimationFrame(scramble);
-      } else {
-        setDisplay(target);
-      }
-    };
-
-    raf = requestAnimationFrame(scramble);
-    const interval = setTimeout(() => {
-      setRoleIndex((prev) => (prev + 1) % ROLES.length);
-    }, 3400);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      clearTimeout(interval);
-    };
-  }, [roleIndex]);
-
-  return (
-    <span className="font-mono text-[11.5px] sm:text-xs uppercase tracking-[0.16em] text-emerald-100 tabular-nums">
-      {display}
-    </span>
-  );
-}
-
-function LiveClock() {
-  const [time, setTime] = useState('');
-
-  useEffect(() => {
-    const fmt = () => {
-      try {
-        const now = new Date();
-        const ist = new Intl.DateTimeFormat('en-IN', {
-          timeZone: 'Asia/Kolkata',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-        }).format(now);
-        setTime(`${ist} IST`);
-      } catch {
-        setTime('PUNE, IN');
-      }
-    };
-    fmt();
-    const id = setInterval(fmt, 30000);
-    return () => clearInterval(id);
-  }, []);
-
-  return (
-    <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-sky-200/75 tabular-nums">
-      {time ? `${time} · Pune, IN` : 'Pune, India'}
-    </span>
-  );
-}
-
-export function HeroSection() {
-  const [videoReady, setVideoReady] = useState(false);
-  const [copied, setCopied] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const mediaWrapRef = useRef<HTMLDivElement>(null);
-  const ghostRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (videoRef.current && videoRef.current.readyState >= 2) {
-      setVideoReady(true);
-    }
-  }, []);
+function Magnet3DCharacter() {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const [transform, setTransform] = useState({ x: 0, y: 0, rx: 0, ry: 0, active: false });
 
   useEffect(() => {
     if (
@@ -126,40 +32,75 @@ export function HeroSection() {
       return;
     }
 
-    let tx = 0;
-    let ty = 0;
-    let cx = 0;
-    let cy = 0;
-    let raf = 0;
-
-    const loop = () => {
-      cx += (tx - cx) * 0.1;
-      cy += (ty - cy) * 0.1;
-      if (mediaWrapRef.current) {
-        mediaWrapRef.current.style.transform = `translate3d(${(cx * 14).toFixed(1)}px, ${(cy * 8).toFixed(1)}px, 0)`;
-      }
-      if (ghostRef.current) {
-        ghostRef.current.style.transform = `translate3d(${(cx * -24).toFixed(1)}px, ${(cy * -10).toFixed(1)}px, 0)`;
-      }
-      if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) {
-        raf = requestAnimationFrame(loop);
-      } else {
-        raf = 0;
-      }
+    const onMove = (e: PointerEvent) => {
+      const nx = e.clientX / window.innerWidth - 0.5;
+      const ny = e.clientY / window.innerHeight - 0.5;
+      setTransform({
+        x: nx * 36,
+        y: ny * 22,
+        ry: nx * 16,
+        rx: -ny * 12,
+        active: true,
+      });
     };
 
-    const onMove = (e: PointerEvent) => {
-      tx = e.clientX / window.innerWidth - 0.5;
-      ty = e.clientY / window.innerHeight - 0.5;
-      if (!raf) raf = requestAnimationFrame(loop);
+    const onLeave = () => {
+      setTransform({ x: 0, y: 0, rx: 0, ry: 0, active: false });
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerleave', onLeave);
     return () => {
       window.removeEventListener('pointermove', onMove);
-      cancelAnimationFrame(raf);
+      document.removeEventListener('pointerleave', onLeave);
     };
   }, []);
+
+  return (
+    <div
+      ref={wrapRef}
+      style={{ perspective: '1100px' }}
+      className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-0 z-10 w-[290px] sm:w-[390px] md:w-[460px] lg:w-[540px] flex justify-center"
+    >
+      <motion.div
+        initial={{ opacity: 0, y: 40, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.85, delay: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
+        className="w-full"
+      >
+        <div
+          style={{
+            transform: `translate3d(${transform.x.toFixed(1)}px, ${transform.y.toFixed(1)}px, 0) rotateX(${transform.rx.toFixed(1)}deg) rotateY(${transform.ry.toFixed(1)}deg)`,
+            transition: transform.active
+              ? 'transform 0.28s ease-out'
+              : 'transform 0.65s ease-in-out',
+            transformStyle: 'preserve-3d',
+          }}
+          className="will-change-transform"
+        >
+          <motion.img
+            src={HERO_3D_MALE_PORTRAIT}
+            alt="Jay Trivedi 3D character"
+            animate={{
+              y: [0, -14, 0],
+              rotate: [-1.2, 1.2, -1.2],
+              scale: [1, 1.02, 1],
+            }}
+            transition={{
+              duration: 5.2,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+            className="w-full h-auto object-contain select-none drop-shadow-[0_28px_60px_rgba(182,0,168,0.28)]"
+          />
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+export function HeroSection() {
+  const [copied, setCopied] = useState(false);
 
   const copyEmail = () => {
     navigator.clipboard
@@ -175,177 +116,141 @@ export function HeroSection() {
   return (
     <section
       id="top"
-      className="relative min-h-[100vh] min-h-[100dvh] bg-[#060711] pt-24 sm:pt-28 pb-10 px-5 sm:px-8 lg:px-12 flex flex-col justify-between overflow-x-clip"
+      className="relative h-screen min-h-[680px] max-h-[1080px] w-full bg-[#0C0C0C] flex flex-col justify-between overflow-hidden pt-[86px] sm:pt-[96px] px-6 md:px-10"
     >
-      {/* Chromatic Aurora Background Orbs */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden z-0">
-        <div className="animate-aurora absolute -top-24 -left-24 w-[480px] h-[480px] rounded-full bg-indigo-600/25 blur-[130px]" />
-        <div
-          className="animate-aurora absolute top-[18%] right-[-80px] w-[420px] h-[420px] rounded-full bg-cyan-500/22 blur-[120px]"
-          style={{ animationDelay: '-4s' }}
-        />
-        <div
-          className="animate-aurora absolute bottom-[-60px] left-[28%] w-[380px] h-[380px] rounded-full bg-emerald-500/18 blur-[120px]"
-          style={{ animationDelay: '-8s' }}
-        />
-      </div>
-
-      {/* Subtle Giant Ghost Wordmark Behind Everything */}
+      {/* Subtle radial glow behind 3D character using exact ContactButton gradient hexes from claude-skill */}
       <div
-        ref={ghostRef}
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-x-0 top-[18%] sm:top-[14%] flex justify-center overflow-hidden will-change-transform z-0"
-      >
-        <span className="text-[clamp(6rem,23vw,22rem)] font-semibold tracking-[-0.07em] leading-[0.82] bg-gradient-to-b from-indigo-400/[0.11] via-cyan-400/[0.06] to-transparent bg-clip-text text-transparent whitespace-nowrap">
-          TRIVEDI
-        </span>
+        className="pointer-events-none absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 w-[520px] sm:w-[760px] h-[520px] sm:h-[680px] rounded-full blur-[130px] opacity-45 z-0"
+        style={{
+          background:
+            'radial-gradient(circle, #B600A8 0%, #7621B0 42%, #BE4C00 78%, transparent 100%)',
+        }}
+      />
+
+      {/* Decorative Floating 3D Objects from claude-skill 3d-jack-portfolio-hero #89–#92 */}
+      <motion.img
+        src={ICON_MOON}
+        alt=""
+        aria-hidden="true"
+        initial={{ opacity: 0, x: -60 }}
+        animate={{ opacity: 0.9, x: 0, y: [0, -16, 0], rotate: [0, 8, 0] }}
+        transition={{
+          opacity: { duration: 0.9, delay: 0.3 },
+          x: { duration: 0.9, delay: 0.3 },
+          y: { duration: 6.2, repeat: Infinity, ease: 'easeInOut' },
+          rotate: { duration: 7.4, repeat: Infinity, ease: 'easeInOut' },
+        }}
+        className="pointer-events-none select-none hidden sm:block absolute top-[22%] left-[3%] lg:left-[6%] w-[90px] md:w-[130px] lg:w-[155px] z-[5] drop-shadow-[0_18px_36px_rgba(0,0,0,0.6)]"
+      />
+
+      <motion.img
+        src={ICON_LEGO}
+        alt=""
+        aria-hidden="true"
+        initial={{ opacity: 0, x: 60 }}
+        animate={{ opacity: 0.9, x: 0, y: [0, 14, 0], rotate: [0, -8, 0] }}
+        transition={{
+          opacity: { duration: 0.9, delay: 0.4 },
+          x: { duration: 0.9, delay: 0.4 },
+          y: { duration: 5.8, repeat: Infinity, ease: 'easeInOut' },
+          rotate: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
+        }}
+        className="pointer-events-none select-none hidden sm:block absolute top-[24%] right-[3%] lg:right-[6%] w-[88px] md:w-[125px] lg:w-[150px] z-[5] drop-shadow-[0_18px_36px_rgba(0,0,0,0.6)]"
+      />
+
+      <motion.img
+        src={ICON_SMILEY}
+        alt=""
+        aria-hidden="true"
+        initial={{ opacity: 0, scale: 0.7 }}
+        animate={{ opacity: 0.85, scale: 1, y: [0, 12, 0], rotate: [-4, 6, -4] }}
+        transition={{
+          opacity: { duration: 0.8, delay: 0.55 },
+          scale: { duration: 0.8, delay: 0.55 },
+          y: { duration: 5.4, repeat: Infinity, ease: 'easeInOut' },
+          rotate: { duration: 7.2, repeat: Infinity, ease: 'easeInOut' },
+        }}
+        className="pointer-events-none select-none hidden lg:block absolute bottom-[24%] left-[14%] w-[95px] xl:w-[115px] z-[5]"
+      />
+
+      <motion.img
+        src={ICON_CURSOR}
+        alt=""
+        aria-hidden="true"
+        initial={{ opacity: 0, scale: 0.7 }}
+        animate={{ opacity: 0.9, scale: 1, y: [0, -14, 0], x: [0, -6, 0] }}
+        transition={{
+          opacity: { duration: 0.8, delay: 0.65 },
+          scale: { duration: 0.8, delay: 0.65 },
+          y: { duration: 4.8, repeat: Infinity, ease: 'easeInOut' },
+          x: { duration: 4.8, repeat: Infinity, ease: 'easeInOut' },
+        }}
+        className="pointer-events-none select-none hidden lg:block absolute bottom-[22%] right-[13%] w-[105px] xl:w-[130px] z-[5]"
+      />
+
+      {/* Massive Hero Heading matching 3d-jack-portfolio-hero.md */}
+      <div className="relative z-[2] w-full text-center overflow-hidden mt-2 sm:mt-4 md:-mt-2">
+        <motion.p
+          initial={{ opacity: 0, y: -14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.05 }}
+          className="font-mono text-[11px] sm:text-xs uppercase tracking-[0.22em] text-[#D7E2EA]/75 mb-2"
+        >
+          // Solution Consultant · Workforce Management @ UKG
+        </motion.p>
+
+        <motion.h1
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.75, delay: 0.15, ease: [0.25, 0.1, 0.25, 1] }}
+          className="hero-heading font-black uppercase tracking-tight leading-[0.9] whitespace-nowrap w-full text-[clamp(3.6rem,16vw,14.5rem)] select-none"
+        >
+          Hi, i&apos;m jay
+        </motion.h1>
       </div>
 
-      {/* Main Asymmetric Split Grid */}
-      <div className="relative z-10 max-w-[1440px] w-full mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center my-auto">
-        {/* Left Column: Editorial Display Copy */}
-        <div className="lg:col-span-7 flex flex-col items-start">
-          <div className="status-badge animate-soft-rise mb-6" style={{ animationDelay: '0.1s' }}>
-            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.95)] animate-pulse" />
-            <ScrambleRole />
-          </div>
+      {/* Centered Moving 3D Male Character (claude-skill #88) */}
+      <Magnet3DCharacter />
 
-          <h1 className="text-[clamp(2.85rem,7.2vw,6.4rem)] font-medium tracking-[-0.048em] leading-[0.95] text-white">
-            <span className="block overflow-hidden pb-1">
-              <span className="block animate-mask-rise" style={{ animationDelay: '0.22s' }}>
-                Workforce
-              </span>
-            </span>
-            <span className="block overflow-hidden pb-1">
-              <span className="block animate-mask-rise" style={{ animationDelay: '0.34s' }}>
-                <em className="serif-accent">Strategy</em> meets
-              </span>
-            </span>
-            <span className="block overflow-hidden pb-2">
-              <span className="block animate-mask-rise" style={{ animationDelay: '0.46s' }}>
-                Engineering<span className="gradient-text">.</span>
-              </span>
-            </span>
-          </h1>
-
-          <p
-            className="animate-soft-rise text-[15.5px] sm:text-[17.5px] text-slate-300/90 max-w-[540px] leading-[1.6] mt-7"
-            style={{ animationDelay: '0.62s' }}
-          >
-            Jay Trivedi — Solution Consultant at UKG translating complex enterprise
-            workforce requirements into scalable SaaS systems, with hands-on roots in{' '}
-            <span className="text-emerald-300 font-medium">AI safety</span>,{' '}
-            <span className="text-cyan-300 font-medium">machine learning</span>, and{' '}
-            <span className="text-indigo-300 font-medium">cybersecurity</span>.
+      {/* Bottom Bar matching 3d-jack-portfolio-hero.md */}
+      <div className="relative z-20 w-full max-w-[1440px] mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-end gap-5 pb-7 sm:pb-8 md:pb-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.35 }}
+          className="max-w-[260px] sm:max-w-[300px]"
+        >
+          <p className="text-[#D7E2EA] font-light uppercase tracking-wide leading-snug text-[clamp(0.8rem,1.35vw,1.15rem)]">
+            Aligning enterprise workforce strategy with scalable code, AI safety &amp; systems engineering.
           </p>
-
-          <div
-            className="animate-soft-rise flex flex-wrap items-center gap-3 mt-9"
-            style={{ animationDelay: '0.76s' }}
+          <button
+            type="button"
+            onClick={copyEmail}
+            className="mt-3 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[#D7E2EA]/70 hover:text-white transition-colors"
           >
-            <Magnetic>
-              <a href="#work" className="btn-solid !h-[48px] !px-7">
-                <span>View Selected Work</span>
-                <ArrowDown size={15} />
-              </a>
-            </Magnetic>
+            {copied ? <Check size={13} className="text-[#BBCCD7]" /> : <Copy size={12} />}
+            <span>{copied ? 'Copied email' : profile.email}</span>
+          </button>
+        </motion.div>
 
-            <Magnetic>
-              <button
-                type="button"
-                onClick={copyEmail}
-                className="btn-ghost !h-[48px] !px-6"
-              >
-                {copied ? <Check size={15} className="text-emerald-300" /> : <Copy size={14} />}
-                <span>{copied ? 'Email Copied' : profile.email}</span>
-              </button>
-            </Magnetic>
-          </div>
-        </div>
-
-        {/* Right Column: Inset Sculptural Media Frame with Chromatic Tint & Pointer Parallax */}
-        <div className="lg:col-span-5 flex justify-center lg:justify-end">
-          <div
-            ref={mediaWrapRef}
-            className="relative w-full max-w-[490px] aspect-[4/5] sm:aspect-[5/6] rounded-[32px] border border-indigo-400/30 bg-[#080a18] overflow-hidden will-change-transform shadow-[0_30px_90px_-20px_rgba(99,102,241,0.38)] animate-soft-rise"
-            style={{ animationDelay: '0.4s' }}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.5 }}
+          className="flex flex-wrap items-center gap-3"
+        >
+          <a href="#work" className="jack-live-btn px-6 py-3 sm:px-8 sm:py-3.5 text-xs sm:text-sm">
+            <span>Selected Work</span>
+          </a>
+          <Link
+            href="/contact"
+            className="jack-contact-btn px-8 py-3 sm:px-10 sm:py-3.5 md:px-12 md:py-4 text-xs sm:text-sm md:text-base"
           >
-            <video
-              ref={videoRef}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="auto"
-              onLoadedData={() => setVideoReady(true)}
-              onCanPlay={() => setVideoReady(true)}
-              className={`w-full h-full object-cover object-center opacity-0 ${
-                videoReady ? 'hero-video-ready' : ''
-              }`}
-              style={{ filter: 'contrast(1.12) brightness(0.95) saturate(1.25)' }}
-            >
-              <source src={HERO_VIDEO_URL} type="video/mp4" />
-            </video>
-
-            {/* Chromatic duotone wash over particle wave video */}
-            <div
-              className="pointer-events-none absolute inset-0 mix-blend-color"
-              style={{
-                background:
-                  'linear-gradient(135deg, rgba(99,102,241,0.7) 0%, rgba(6,182,212,0.55) 55%, rgba(16,185,129,0.55) 100%)',
-              }}
-            />
-
-            {/* Subtle inner vignette */}
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  'linear-gradient(to bottom, rgba(6,7,17,0.5) 0%, transparent 28%, transparent 56%, rgba(6,7,17,0.92) 100%)',
-              }}
-            />
-
-            {/* Top corner metadata */}
-            <div className="absolute top-5 inset-x-5 flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-cyan-200/90">
-                <Sparkles size={11} className="text-cyan-300" />
-                00 / Index
-              </span>
-              <span className="px-2.5 py-1 rounded-full bg-indigo-950/70 backdrop-blur-md border border-indigo-400/35 font-mono text-[10px] uppercase tracking-[0.14em] text-indigo-100">
-                UKG · 2026
-              </span>
-            </div>
-
-            {/* Bottom overlay card inside media plate */}
-            <div className="absolute bottom-5 inset-x-5 rounded-2xl bg-[#090c1d]/75 backdrop-blur-xl border border-cyan-400/25 p-4 flex items-center justify-between gap-4">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-emerald-300">
-                  Latest Focus
-                </p>
-                <p className="text-sm font-medium text-white mt-0.5">
-                  The Shield — LLM Safety Layer
-                </p>
-              </div>
-              <Link
-                href="/projects"
-                aria-label="Inspect projects"
-                className="w-9 h-9 rounded-full bg-gradient-to-br from-indigo-500 to-cyan-400 text-white flex items-center justify-center shrink-0 hover:scale-105 transition-transform shadow-[0_0_18px_rgba(56,189,248,0.45)]"
-              >
-                <ArrowUpRight size={15} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Corner Strip */}
-      <div className="relative z-10 max-w-[1440px] w-full mx-auto pt-8 mt-6 border-t border-white/[0.1] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <LiveClock />
-        <div className="flex items-center gap-6 text-xs font-mono text-slate-300/70 uppercase tracking-[0.14em]">
-          <span className="text-emerald-300/90">Intern → Full-Time @ UKG</span>
-          <span className="hidden sm:inline text-white/25">/</span>
-          <span>Scroll to explore</span>
-        </div>
+            <span>Contact Me</span>
+            <ArrowUpRight size={16} />
+          </Link>
+        </motion.div>
       </div>
     </section>
   );

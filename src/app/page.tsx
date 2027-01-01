@@ -4,13 +4,15 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { HeroSection } from '@/components/HeroSection';
 import { OpposingMarquee } from '@/components/OpposingMarquee';
 import { ScrollManifesto } from '@/components/ScrollManifesto';
-import { StackingProjects } from '@/components/StackingProjects';
 import { LightCredentialsSection } from '@/components/LightCredentialsSection';
+import { StackingProjects } from '@/components/StackingProjects';
 import { ClosingBand } from '@/components/ClosingBand';
 
+// Section order follows claude-skill/examples/3d-jack-portfolio-hero.md:
+// HeroSection -> MarqueeSection -> AboutSection -> Light (Services/Experience/Stack) -> Dark Stacking Projects -> Closing
 export default function Home() {
   return (
-    <div className="min-h-screen bg-[#060711] text-slate-50 overflow-x-clip relative">
+    <div className="min-h-screen bg-[#0C0C0C] text-[#D7E2EA] overflow-x-clip relative">
       <Preloader />
       <CustomCursor />
       <SiteHeader />
@@ -18,8 +20,8 @@ export default function Home() {
         <HeroSection />
         <OpposingMarquee />
         <ScrollManifesto />
-        <StackingProjects />
         <LightCredentialsSection />
+        <StackingProjects />
         <ClosingBand />
       </main>
     </div>

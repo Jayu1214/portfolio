@@ -1,99 +1,130 @@
 'use client';
 
 import React, { useRef } from 'react';
+import Link from 'next/link';
 import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
+
+// Exact verified 3D object URLs from claude-skill/media/MEDIA.md (3d-jack-portfolio-hero #89–#92)
+const ICON_MOON =
+  'https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/moon_icon.11395d36.png';
+const ICON_SMILEY =
+  'https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/p59_1.4659672e.png';
+const ICON_LEGO =
+  'https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/lego_icon-1.703bb594.png';
+const ICON_CURSOR =
+  'https://shrug-person-78902957.figma.site/_components/v2/ebb2b8f25d8e24d5f0a5ca8af4c950de81aa2fd7/Group_134-1.2e04f3ce.png';
 
 const STATEMENT =
-  'I believe enterprise technology works best when strategy meets engineering — aligning Workforce Management with clarity, building responsible AI guardrails, and solving complex problems with precision.';
+  'With a Computer Science foundation from SIT Pune and hands-on experience progressing from intern to full-time Solution Consultant at UKG, I align enterprise Workforce Management with clarity, build responsible AI guardrails, and solve complex problems with precision.';
 
-const HIGHLIGHT_WORDS = new Set([
-  'strategy',
-  'engineering',
-  'Workforce',
-  'Management',
-  'AI',
-  'guardrails,',
-  'precision.',
-]);
-
-function Word({
-  word,
+function CharSpan({
+  char,
   progress,
   range,
 }: {
-  word: string;
+  char: string;
   progress: MotionValue<number>;
   range: [number, number];
 }) {
-  const opacity = useTransform(progress, range, [0.22, 1]);
-  const isAccent = HIGHLIGHT_WORDS.has(word);
+  const opacity = useTransform(progress, range, [0.2, 1]);
   return (
-    <motion.span
-      style={{ opacity }}
-      className={`inline-block mr-[0.26em] transition-none ${
-        isAccent ? 'gradient-text font-semibold' : ''
-      }`}
-    >
-      {word}
-    </motion.span>
+    <span className="relative inline">
+      <span className="opacity-0 select-none">{char}</span>
+      <motion.span style={{ opacity }} className="absolute left-0 top-0">
+        {char}
+      </motion.span>
+    </span>
   );
 }
 
 export function ScrollManifesto() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const pRef = useRef<HTMLParagraphElement>(null);
   const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start 0.85', 'end 0.45'],
+    target: pRef,
+    offset: ['start 0.85', 'end 0.35'],
   });
 
-  const words = STATEMENT.split(' ');
-
-  const summaryItems = [
-    { label: 'Current Role', value: 'Solution Consultant, UKG', accent: 'border-emerald-400/50 text-emerald-300' },
-    { label: 'Practice', value: 'Workforce Management', accent: 'border-cyan-400/50 text-cyan-300' },
-    { label: 'Education', value: 'B.Tech CS · 7.2 / 10', accent: 'border-indigo-400/50 text-indigo-300' },
-    { label: 'Internships', value: 'UKG · ONGC · Infosys · Cisco', accent: 'border-amber-400/50 text-amber-300' },
-  ];
+  const chars = Array.from(STATEMENT);
 
   return (
     <section
       id="about"
-      ref={containerRef}
-      className="py-28 sm:py-36 lg:py-44 bg-[#060711] relative border-b border-indigo-400/15 overflow-x-clip"
+      className="relative min-h-[85vh] bg-[#0C0C0C] px-5 sm:px-8 md:px-10 py-24 sm:py-32 flex flex-col items-center justify-center overflow-hidden"
     >
-      <div
+      {/* 4 Corner Floating 3D Objects matching 3d-jack-portfolio-hero.md AboutSection */}
+      <motion.img
+        src={ICON_MOON}
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[320px] rounded-full bg-indigo-600/15 blur-[130px]"
+        initial={{ opacity: 0, x: -80 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.9, delay: 0.1 }}
+        className="pointer-events-none select-none absolute top-[4%] left-[1%] sm:left-[2%] md:left-[4%] w-[100px] sm:w-[150px] md:w-[200px] animate-float-gentle"
+      />
+      <motion.img
+        src={ICON_SMILEY}
+        alt=""
+        aria-hidden="true"
+        initial={{ opacity: 0, x: -80 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.9, delay: 0.25 }}
+        className="pointer-events-none select-none absolute bottom-[6%] left-[3%] sm:left-[6%] md:left-[9%] w-[90px] sm:w-[130px] md:w-[170px] animate-float-reverse"
+      />
+      <motion.img
+        src={ICON_LEGO}
+        alt=""
+        aria-hidden="true"
+        initial={{ opacity: 0, x: 80 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.9, delay: 0.15 }}
+        className="pointer-events-none select-none absolute top-[4%] right-[1%] sm:right-[2%] md:right-[4%] w-[100px] sm:w-[150px] md:w-[200px] animate-float-reverse"
+      />
+      <motion.img
+        src={ICON_CURSOR}
+        alt=""
+        aria-hidden="true"
+        initial={{ opacity: 0, x: 80 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.9, delay: 0.3 }}
+        className="pointer-events-none select-none absolute bottom-[6%] right-[3%] sm:right-[6%] md:right-[9%] w-[110px] sm:w-[160px] md:w-[205px] animate-float-gentle"
       />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-6 sm:px-10 lg:px-14">
-        <div className="flex items-center justify-between mb-12">
-          <span className="eyebrow">01 / Philosophy</span>
-          <span className="font-mono text-[11px] text-sky-300/60 hidden sm:inline">
-            PUNE · 18.5204° N, 73.8567° E
-          </span>
-        </div>
+      <div className="relative z-10 flex flex-col items-center text-center max-w-4xl mx-auto gap-10 sm:gap-14">
+        <motion.h2
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7 }}
+          className="hero-heading font-black uppercase leading-none tracking-tight text-[clamp(3.2rem,12vw,9.5rem)]"
+        >
+          About me
+        </motion.h2>
 
-        <p className="text-[clamp(1.65rem,4vw,3.15rem)] font-medium leading-[1.22] tracking-[-0.03em] text-slate-50">
-          {words.map((word, i) => {
-            const start = i / words.length;
-            const end = Math.min(start + 1.6 / words.length, 1);
+        <p
+          ref={pRef}
+          className="text-[#D7E2EA] font-medium text-center leading-relaxed max-w-[600px] text-[clamp(1.05rem,2vw,1.35rem)]"
+        >
+          {chars.map((char, i) => {
+            const start = i / chars.length;
+            const end = Math.min(start + 1 / chars.length, 1);
             return (
-              <Word key={`${word}-${i}`} word={word} progress={scrollYProgress} range={[start, end]} />
+              <CharSpan key={i} char={char} progress={scrollYProgress} range={[start, end]} />
             );
           })}
         </p>
 
-        <div className="mt-16 pt-10 border-t border-white/[0.1] grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
-          {summaryItems.map((item) => (
-            <div key={item.label} className={`pl-3.5 border-l-2 ${item.accent.split(' ')[0]}`}>
-              <p className={`font-mono text-[10.5px] uppercase tracking-[0.16em] mb-1.5 ${item.accent.split(' ')[1]}`}>
-                {item.label}
-              </p>
-              <p className="text-[15px] text-white font-medium">{item.value}</p>
-            </div>
-          ))}
-        </div>
+        <Link
+          href="/contact"
+          className="jack-contact-btn px-10 py-4 text-xs sm:text-sm md:text-base mt-2"
+        >
+          <span>Contact Me</span>
+          <ArrowUpRight size={16} />
+        </Link>
       </div>
     </section>
   );
